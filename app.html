@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JCB Exchange</title>
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{--y:#FFC20E;--yd:#E5A800;--dk:#121212;--ink:#16181d;--mut:#6b7280;--ln:#e8e9ec;--bg:#f5f6f8;--gr:#16a34a;--wa:#25D366;--rd:#dc2626;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);font-size:15px;max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+img{display:block}
+/* header */
+.hd{position:sticky;top:0;z-index:30;background:var(--dk);display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.hd .logo{height:34px;cursor:pointer}
+.hd .sp{flex:1}
+.hd .back{width:36px;height:36px;border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;margin-right:-4px}
+.hd.sub .back{display:flex}
+.ib{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.ib .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--y);display:none}
+.lang{border:1.5px solid #3a3a3a;color:#fff;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:700}
+.lang b{color:var(--y)}
+/* bottom nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;background:#fff;border-top:1px solid var(--ln);display:flex;padding:6px 4px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--mut);font-weight:600;padding:4px 0}
+.nav a.on{color:var(--ink)}
+.nav a.on svg{stroke:var(--yd)}
+.nav .sell{margin-top:-24px}
+.nav .sell span.c{width:52px;height:52px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(229,168,0,.45);border:4px solid #fff}
+.nav .sell svg{stroke:#111!important}
+/* generic */
+.pg{padding:14px}
+h2.t{font-size:19px;font-weight:800;margin:4px 0 12px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec h3{font-size:16.5px;font-weight:800}
+.sec a{font-size:13.5px;color:var(--yd);font-weight:700}
+.card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:13px 14px;font-weight:700;font-size:15px;width:100%;transition:transform .08s,filter .2s}
+.btn:active{transform:scale(.98)}
+.b-y{background:var(--y);color:#111}.b-y:hover{filter:brightness(.96)}
+.b-d{background:var(--ink);color:#fff}
+.b-w{background:var(--wa);color:#fff}
+.b-o{background:#fff;border:1.5px solid var(--ln);color:var(--ink)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1.5px solid var(--ln);background:#fff;border-radius:20px;padding:7px 13px;font-size:13.5px;font-weight:600}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.inp{width:100%;border:1.5px solid var(--ln);background:#fff;border-radius:12px;padding:12px 13px;outline:none}
+.inp:focus{border-color:var(--yd)}
+label.l{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:12px 2px 5px;text-transform:uppercase;letter-spacing:.4px}
+.muted{color:var(--mut)}
+.sm{font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.empty .e{font-size:40px;margin-bottom:8px}
+/* hero */
+.hero{background:linear-gradient(160deg,#1b1b1b,#2a2416);color:#fff;padding:20px 16px 22px;border-radius:0 0 24px 24px;margin:-14px -14px 0}
+.hero h1{font-size:22px;line-height:1.25;font-weight:800}
+.hero h1 b{color:var(--y)}
+.srch{margin-top:14px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;color:var(--mut);font-size:15px;cursor:text}
+.hero .chips{margin-top:12px}
+.hero .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
+/* quick tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;min-height:104px;position:relative;overflow:hidden}
+.tile b{font-size:15.5px}.tile span{font-size:12.5px;opacity:.85;line-height:1.35}
+.tile .ic{font-size:24px}
+.t1{background:var(--y);color:#111}.t2{background:#fff;border:1px solid var(--ln)}
+/* listing card */
+.lc{background:#fff;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;margin-bottom:14px;cursor:pointer}
+.lc .im{position:relative;aspect-ratio:16/9;background:#e6e7ea center/cover}
+.bdg{position:absolute;font-size:11px;font-weight:800;letter-spacing:.4px;padding:4px 9px;border-radius:7px}
+.bdg.c{top:10px;left:10px;background:rgba(18,18,18,.78);color:#fff}
+.bdg.av{bottom:10px;left:10px;background:var(--gr);color:#fff}
+.bdg.so{bottom:10px;left:10px;background:var(--rd);color:#fff}
+.bdg.ph{bottom:10px;right:10px;background:rgba(18,18,18,.78);color:#fff}
+.hrt{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center}
+.hrt.on svg{fill:var(--rd);stroke:var(--rd)}
+.lc .bd{padding:12px 14px 13px}
+.lc .br{font-size:11.5px;font-weight:800;color:var(--yd);letter-spacing:.4px}
+.lc .tt{font-size:16px;font-weight:800;margin:3px 0 8px;line-height:1.3}
+.lc .mt{display:flex;align-items:center;justify-content:space-between}
+.lc .mt .s{font-size:13.5px;color:var(--mut);display:flex;gap:10px;align-items:center}
+.lc .pr{font-size:18px;font-weight:800}
+.lc .pr,.lc .mt .s{white-space:nowrap}
+.hs .lc .pr{font-size:16px}.hs .lc .mt .s{gap:6px;font-size:12.5px}
+.lc .ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);margin-top:10px;padding-top:9px;font-size:13px;color:var(--mut)}
+.cmpck{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);font-size:13px;padding:2px 0}
+.cmpck i{width:18px;height:18px;border:2px solid #c8cbd1;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff}
+.cmpck.on i{background:var(--ink);border-color:var(--ink)}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.hs::-webkit-scrollbar{display:none}
+.hs .lc{min-width:82%;scroll-snap-align:start;margin-bottom:2px}
+/* sold row */
+.sr{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer}
+.sr .im{width:84px;height:62px;border-radius:10px;background:#e6e7ea center/cover;flex:none}
+.sr b{font-size:14px;display:block;line-height:1.3}
+/* partners */
+.pts{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.pts::-webkit-scrollbar{display:none}
+.pt{min-width:112px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 8px;text-align:center;font-size:12px;font-weight:700}
+.pt .lg{width:46px;height:46px;border-radius:12px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px}
+/* dealer */
+.dl{display:flex;gap:12px;align-items:center}
+.dl .av{width:48px;height:48px;border-radius:12px;background:#fff6d9;color:var(--yd);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
+.vchip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--gr);background:#e9f9ef;border-radius:20px;padding:3px 9px}
+/* services */
+.svc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.svc button{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 6px;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.25}
+.svc button span{font-size:22px}
+/* detail */
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-14px -14px 0;background:#000}
+.gal::-webkit-scrollbar{display:none}
+.gal div{min-width:100%;aspect-ratio:4/3;background:#222 center/cover;scroll-snap-align:start}
+.galw{position:relative}
+.galw .cnt{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+.dt h1{font-size:21px;font-weight:800;line-height:1.3;margin-top:14px}
+.dt .sub{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:13.5px;margin-top:6px}
+.pbox{background:var(--ink);color:#fff;border-radius:var(--r);padding:16px;margin-top:14px}
+.pbox .lb{font-size:11.5px;letter-spacing:1.2px;opacity:.7;font-weight:700}
+.pbox .p{font-size:28px;font-weight:800;margin-top:4px}
+.pbox .ng{float:right;border:1px solid var(--y);color:var(--y);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+.pbox .emi{display:inline-block;margin-top:8px;font-size:13px;color:var(--y);font-weight:600}
+.mk{margin-top:12px}
+.mk .bar{height:8px;border-radius:8px;background:linear-gradient(90deg,#6ee7b7,#7dd3fc,#fde047,#fb923c);position:relative;margin:10px 0 8px}
+.mk .pin{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)}
+.mk .ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.tagp{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:4px}
+.acts{display:grid;gap:10px;margin-top:14px}
+.mini{display:flex;justify-content:space-around;margin-top:4px}
+.mini button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);padding:8px 10px}
+.mini button.on{color:var(--rd)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.kv div{background:#fff;padding:10px 12px}
+.kv small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}
+.kv b{font-size:14px}
+details.ck{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px}
+details.ck summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.ck summary::-webkit-details-marker{display:none}
+details.ck ol{padding-left:20px;margin-top:10px;font-size:13.5px;line-height:1.55}
+details.ck li{margin-bottom:6px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:10px 18px 22px;padding-bottom:max(22px,env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sh .grab{width:42px;height:5px;border-radius:5px;background:#d9dbe0;margin:0 auto 12px}
+.sh h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:25;background:var(--ink);color:#fff;border-radius:30px;padding:8px 8px 8px 18px;display:none;align-items:center;gap:12px;font-weight:700;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.cbar.on{display:flex}
+.cbar button{background:var(--y);color:#111;border-radius:20px;padding:7px 14px;font-weight:800}
+.upd{background:var(--y);color:#111;padding:9px 14px;display:none;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700}
+.upd.on{display:flex}
+.upd button{background:#111;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13.5px}
+.cmp td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top;width:37%}
+.cmp td:first-child{width:26%;color:var(--mut);font-weight:600;font-size:12.5px}
+.cmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+/* account */
+.prof{background:linear-gradient(160deg,#1b1b1b,#2a2416);color:#fff;border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:center}
+.prof .a{width:56px;height:56px;border-radius:16px;background:var(--y);color:#111;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.menu{background:#fff;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;margin-top:14px}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--ln);width:100%;text-align:left;font-weight:600}
+.menu>*:last-child{border-bottom:0}
+.menu .ic{width:34px;height:34px;border-radius:10px;background:#f2f3f5;display:flex;align-items:center;justify-content:center;font-size:17px}
+.menu .ar{margin-left:auto;color:#b5b8bf}
+.menu .n{margin-left:auto;background:var(--y);border-radius:20px;font-size:12px;padding:2px 9px;font-weight:800}
+/* sell steps */
+.stp{display:flex;gap:6px;margin-bottom:16px}
+.stp i{flex:1;height:5px;border-radius:5px;background:var(--ln)}
+.stp i.on{background:var(--y)}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phs div{aspect-ratio:1;border-radius:12px;background:#eee center/cover;position:relative}
+.phs div button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1}
+.phs label{aspect-ratio:1;border-radius:12px;border:2px dashed #cfd2d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;background:#fff}
+.st{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:20px;background:#fff3cd;color:#8a6100}
+.weave{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 10px;text-align:center}
+.weave img{height:46px;transition:filter .2s;cursor:pointer}
+.weave img:hover{filter:brightness(.8)}
+.rng{width:100%;accent-color:var(--yd)}
+.emiout{background:var(--ink);color:#fff;border-radius:14px;padding:16px;text-align:center;margin-top:16px}
+.emiout b{font-size:28px;color:var(--y);display:block;margin:2px 0}
+</style>
+</head>
+<body>
+<div class="upd" id="upd"><span id="updTxt"></span><button onclick="hardReload()" id="updBtn"></button></div>
+<header class="hd" id="hd">
+  <button class="back" onclick="goBack()" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <img class="logo" src="assets/logo.svg" alt="JCB Exchange" onclick="go('home')">
+  <div class="sp"></div>
+  <button class="lang" id="langBtn" onclick="toggleLang()"></button>
+  <button class="ib" onclick="go('alerts')" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><span class="dot" id="bellDot"></span></button>
+</header>
+<main id="view"></main>
+<div class="cbar" id="cbar"><span id="cbarTxt"></span><button onclick="go('compare')" id="cbarBtn"></button></div>
+<nav class="nav" id="nav"></nav>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_VER = '0.1';
+const PHONE = '919000000000';          // demo contact – replace with client's number
+const PHONE_SHOW = '+91 90000 00000';
+const EMAIL = 'support@jcbexchange.com';
+
+/* ---------- storage (safe) ---------- */
+const S = {
+  get(k, d) { try { const v = localStorage.getItem('jx_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('jx_' + k, JSON.stringify(v)); return true; } catch (e) { toast(t('storeFull')); return false; } }
+};
+let lang = S.get('lang', 'en'), user = S.get('user', null), saved = S.get('saved', []), cmp = S.get('cmp', []),
+    alerts = S.get('alerts', []), enq = S.get('enq', []), mine = S.get('mine', []), seenN = S.get('seenN', 0);
+
+/* ---------- text (English / Hindi) ---------- */
+const I = {
+  home:['Home','होम'], browse:['Browse','खोजें'], sell:['Sell','बेचें'], saved:['Saved','सेव'], account:['Account','खाता'],
+  heroA:['Find the right machine.','सही मशीन खोजें।'], heroB:['Move your work forward.','अपना काम आगे बढ़ाएं।'],
+  searchPh:['Search 3DX, Case, Korba…','3DX, Case, कोरबा खोजें…'],
+  sellTile:['Sell your machine','अपनी मशीन बेचें'], sellTileS:['List in 3 easy steps. Free.','3 आसान स्टेप में, मुफ़्त।'],
+  finTile:['Finance & EMI','फाइनेंस और EMI'], finTileS:['Check EMI, get a loan quote','EMI देखें, लोन कोटेशन लें'],
+  latest:['Latest machines','नई मशीनें'], viewAll:['View all','सभी देखें'], sold:['Recently sold','हाल में बिकी'],
+  partners:['Finance partners','फाइनेंस पार्टनर'], dealers:['Trusted dealers','भरोसेमंद डीलर'], services:['Services','सेवाएं'],
+  rto:['RTO transfer','RTO ट्रांसफर'], insp:['Inspection','जांच'], trans:['Transport','ट्रांसपोर्ट'],
+  help:['Need help?','मदद चाहिए?'], helpS:['Talk to our machine advisor','हमारे सलाहकार से बात करें'],
+  call:['Call','कॉल'], whatsapp:['WhatsApp','व्हाट्सऐप'],
+  available:['AVAILABLE','उपलब्ध'], soldB:['SOLD','बिक गई'], photos:['photos','फोटो'], hrs:['hrs','घंटे'],
+  compare:['Compare','तुलना'], lakh:['Lakh','लाख'],
+  all:['All','सभी'], backhoe:['Backhoe Loader','बैकहो लोडर'], excavator:['Excavator','एक्स्कवेटर'], loader:['Loader','लोडर'],
+  anyDist:['All districts','सभी जिले'], anyBudget:['Any budget','कोई भी बजट'], sortNew:['Newest first','नई पहले'],
+  sortLo:['Price: low to high','कीमत: कम से ज़्यादा'], sortHi:['Price: high to low','कीमत: ज़्यादा से कम'], sortHr:['Lowest hours','कम घंटे'],
+  forSale:['For sale','बिक्री हेतु'], soldTab:['Sold','बिकी हुई'], showing:['machines','मशीनें'],
+  notifyMe:['Notify me for this search','इस खोज की सूचना दें'], noRes:['No machines match. Try other filters or turn on an alert.','कोई मशीन नहीं मिली। फ़िल्टर बदलें या अलर्ट लगाएं।'],
+  askPrice:['ASKING PRICE','मांगी गई कीमत'], soldPrice:['FINAL SOLD PRICE','अंतिम बिक्री मूल्य'], neg:['Negotiable','मोलभाव संभव'],
+  emiFrom:['EMI from','EMI शुरू'], perMo:['/month →','/माह →'], mkt:['MARKET PRICE RANGE','बाज़ार मूल्य सीमा'], typical:['Typical','सामान्य'],
+  good:['Good deal','अच्छा सौदा'], fair:['Fair price','उचित कीमत'], above:['Above usual range','सामान्य से ऊपर'],
+  mktNote:['Based on similar machines listed on JCB Exchange.','JCB Exchange पर इसी तरह की मशीनों के आधार पर।'],
+  enquire:['Enquire to buy','खरीदने हेतु पूछताछ'], callSeller:['Call seller','विक्रेता को कॉल'], chatWa:['Chat on WhatsApp','व्हाट्सऐप पर चैट'],
+  share:['Share','शेयर'], save:['Save','सेव'], savedL:['Saved','सेव है'],
+  details:['Machine details','मशीन विवरण'], year:['Year','साल'], hours:['Hours run','चले घंटे'], loc:['Location','स्थान'], cat:['Category','श्रेणी'],
+  brand:['Brand','ब्रांड'], model:['Model','मॉडल'], rc:['RC','RC'], ins:['Insurance','बीमा'], tyres:['Tyres','टायर'], owner:['Owner','मालिक'],
+  regNo:['Reg. no.','रजि. नं.'], chassis:['Chassis no.','चेसिस नं.'], about:['About this machine','मशीन के बारे में'],
+  seller:['Seller','विक्रेता'], verDealer:['Verified dealer','सत्यापित डीलर'], verOwner:['Verified owner','सत्यापित मालिक'],
+  liveVid:['Request live video / site visit','लाइव वीडियो / साइट विज़िट मांगें'],
+  ckT:['5-point check before you buy','खरीदने से पहले 5 जांच'],
+  ck1:['<b>Engine:</b> start it cold. Listen for knocking, watch for black or blue smoke and oil leaks.','<b>इंजन:</b> ठंडा स्टार्ट करें। आवाज़, काला/नीला धुआं और तेल रिसाव देखें।'],
+  ck2:['<b>Hydraulics:</b> lift a full bucket, swing the boom, check cylinders for leaking seals.','<b>हाइड्रोलिक:</b> भरी बाल्टी उठाएं, बूम घुमाएं, सिलेंडर सील देखें।'],
+  ck3:['<b>Frame:</b> look for cracks or fresh welding on the loader arms, kingpost and main frame.','<b>फ्रेम:</b> लोडर आर्म, किंगपोस्ट व फ्रेम पर दरार या नई वेल्डिंग देखें।'],
+  ck4:['<b>Papers:</b> match chassis and engine numbers on the machine with the RC.','<b>कागज़ात:</b> मशीन के चेसिस व इंजन नंबर RC से मिलाएं।'],
+  ck5:['<b>Trial run:</b> drive 15–20 minutes. Test forward/reverse, brakes and the hour meter.','<b>ट्रायल:</b> 15–20 मिनट चलाएं। आगे/पीछे, ब्रेक और आवर मीटर जांचें।'],
+  rtoT:['Need RTO transfer?','RTO ट्रांसफर चाहिए?'], rtoS:['We handle the ownership transfer paperwork for you.','स्वामित्व ट्रांसफर के कागज़ हम संभालेंगे।'],
+  // enquiry
+  enqT:['Send enquiry','पूछताछ भेजें'], enqS:['The seller will call you back. No brokerage.','विक्रेता आपको कॉल करेगा। कोई ब्रोकरेज नहीं।'],
+  name:['Full name','पूरा नाम'], mobile:['Mobile number','मोबाइल नंबर'], pass:['Password','पासवर्ड'],
+  purpose:['I want to','मैं चाहता हूँ'], pBuy:['Buy this machine','यह मशीन खरीदना'], pVisit:['Site visit','साइट विज़िट'], pVideo:['Live video call','लाइव वीडियो कॉल'],
+  pLoan:['Loan for this machine','इस मशीन पर लोन'], pRto:['RTO transfer','RTO ट्रांसफर'], pInsp:['Machine inspection','मशीन जांच'], pTrans:['Transport','ट्रांसपोर्ट'], pGen:['General question','सामान्य सवाल'],
+  offer:['Your offer (₹ Lakh, optional)','आपका ऑफ़र (₹ लाख, वैकल्पिक)'], msg:['Message (optional)','संदेश (वैकल्पिक)'],
+  send:['Send enquiry','पूछताछ भेजें'], enqDone:['Enquiry sent!','पूछताछ भेज दी गई!'], enqDoneS:['We will call you shortly. You can also send it on WhatsApp for a faster reply.','हम जल्द कॉल करेंगे। जल्दी जवाब के लिए व्हाट्सऐप पर भी भेजें।'],
+  alsoWa:['Also send on WhatsApp','व्हाट्सऐप पर भी भेजें'], done:['Done','ठीक है'],
+  // login
+  loginT:['Login / Sign up','लॉगिन / साइन अप'], loginS:['New here? Enter your name and use the default password 12345678.','नए हैं? नाम डालें और डिफ़ॉल्ट पासवर्ड 12345678 लिखें।'],
+  login:['Continue','आगे बढ़ें'], badMob:['Enter a valid 10-digit mobile number','सही 10 अंकों का मोबाइल नंबर डालें'],
+  badPass:['Wrong password','गलत पासवर्ड'], newPass:['New users: default password is 12345678','नए यूज़र: डिफ़ॉल्ट पासवर्ड 12345678 है'],
+  needName:['Please enter your name','कृपया अपना नाम डालें'], welcome:['Welcome','स्वागत है'],
+  // saved / alerts
+  machines:['Machines','मशीनें'], alertsL:['Alerts','अलर्ट'], noSaved:['Tap ♥ on any machine to save it here.','किसी भी मशीन पर ♥ दबाकर यहाँ सेव करें।'],
+  noAlerts:['No alerts yet. In Browse, set filters and tap "Notify me".','अभी कोई अलर्ट नहीं। खोजें में फ़िल्टर लगाकर "सूचना दें" दबाएं।'],
+  alertSet:['Alert saved. We will notify you when a match is posted.','अलर्ट सेव। मिलती मशीन आने पर सूचना देंगे।'],
+  notif:['Notifications','सूचनाएं'], noNotif:['No notifications yet','अभी कोई सूचना नहीं'], matches:['matching machines','मिलती मशीनें'],
+  remove:['Remove','हटाएं'], anyMachine:['Any machine','कोई भी मशीन'],
+  // compare
+  cmpT:['Compare machines','मशीनों की तुलना'], cmpMax:['You can compare 2 machines','2 मशीनों की तुलना कर सकते हैं'], cmpNeed:['Add 2 machines to compare. Tick "Compare" on any machine.','तुलना के लिए 2 मशीनें जोड़ें। किसी मशीन पर "तुलना" टिक करें।'],
+  clear:['Clear','साफ़ करें'], price:['Price','कीमत'], vsMkt:['Vs market','बाज़ार से'],
+  // sell
+  sellT:['Sell your machine','अपनी मशीन बेचें'], s1:['Add photos','फोटो जोड़ें'], s2:['Machine details','मशीन विवरण'], s3:['Price & submit','कीमत और सबमिट'],
+  s1h:['Add up to 6 clear photos: front, back, side, engine and RC. Photos are made smaller on your phone so upload is quick.','6 तक साफ़ फोटो डालें: आगे, पीछे, साइड, इंजन व RC। फोटो फ़ोन पर छोटी होती हैं, अपलोड जल्दी होगा।'],
+  addPh:['Add photo','फोटो जोड़ें'], next:['Next','आगे'], backB:['Back','पीछे'], submit:['Submit listing','लिस्टिंग सबमिट करें'],
+  needPh:['Add at least 1 photo','कम से कम 1 फोटो जोड़ें'], fillAll:['Please fill all required fields','कृपया सभी ज़रूरी जानकारी भरें'],
+  district:['District','जिला'], expPrice:['Expected price (₹ Lakh)','अपेक्षित कीमत (₹ लाख)'], rcAv:['RC available?','RC उपलब्ध है?'], yes:['Yes','हाँ'], no:['No','नहीं'],
+  desc:['Description (optional)','विवरण (वैकल्पिक)'], similar:['Similar machines are listed at','इसी तरह की मशीनें लिस्टेड हैं'],
+  listed:['Listing submitted! Our team will verify it and make it live.','लिस्टिंग सबमिट हुई! हमारी टीम जांच कर इसे लाइव करेगी।'],
+  myList:['My listings','मेरी लिस्टिंग'], review:['Under review','जांच में'], noMine:['You have not listed any machine yet.','आपने अभी कोई मशीन लिस्ट नहीं की।'],
+  myEnq:['My enquiries','मेरी पूछताछ'], noEnq:['No enquiries yet.','अभी कोई पूछताछ नहीं।'],
+  // finance
+  finT:['Finance & EMI','फाइनेंस और EMI'], mPrice:['Machine price (₹ Lakh)','मशीन कीमत (₹ लाख)'], down:['Down payment','डाउन पेमेंट'],
+  rate:['Interest rate (yearly)','ब्याज दर (सालाना)'], tenure:['Loan period','लोन अवधि'], months:['months','महीने'],
+  yourEmi:['Your monthly EMI','आपकी मासिक EMI'], loanAmt:['Loan amount','लोन राशि'], totInt:['Total interest','कुल ब्याज'],
+  quote:['Get loan quote','लोन कोटेशन लें'], emiNote:['Approximate figure. Final rate depends on the finance company.','अनुमानित राशि। अंतिम दर फाइनेंस कंपनी पर निर्भर।'],
+  // account
+  myAcc:['My account','मेरा खाता'], loginToSee:['Login to save machines, send enquiries and sell your machine.','मशीन सेव करने, पूछताछ भेजने और बेचने के लिए लॉगिन करें।'],
+  chPass:['Change password','पासवर्ड बदलें'], settings:['Settings','सेटिंग्स'], logout:['Logout','लॉगआउट'], helpC:['Help & contact','मदद और संपर्क'],
+  newPw:['New password (min 8)','नया पासवर्ड (कम से कम 8)'], pwDone:['Password changed','पासवर्ड बदल गया'], pwShort:['Password must be at least 8 characters','पासवर्ड कम से कम 8 अक्षर का हो'],
+  language:['Language','भाषा'], install:['Install app','ऐप इंस्टॉल करें'], upgrade:['Upgrade to latest version','नए वर्ज़न पर अपग्रेड करें'],
+  installed:['App is installed','ऐप इंस्टॉल है'], version:['Version','वर्ज़न'], dealersT:['Find a dealer','डीलर खोजें'],
+  yrsBiz:['years in business','साल का अनुभव'], newVer:['A new version is available','नया वर्ज़न उपलब्ध है'], upd:['Upgrade','अपग्रेड'],
+  demo:['Demo contact details – prototype','डेमो संपर्क – प्रोटोटाइप'], storeFull:['Phone storage is full. Remove some photos.','फ़ोन स्टोरेज भर गया। कुछ फोटो हटाएं।'],
+  copied:['Link copied','लिंक कॉपी हुआ'], dev:['Designed & developed by','डिज़ाइन व डेवलप'], loggedOut:['Logged out','लॉगआउट हो गया'],
+  iosInst:['On iPhone: tap Share, then "Add to Home Screen".','iPhone पर: शेयर दबाएं, फिर "Add to Home Screen"।'],
+  andInst:['Open the browser menu ⋮ and tap "Install app".','ब्राउज़र मेनू ⋮ खोलें और "Install app" दबाएं।'],
+  views:['views','बार देखा'], posted:['Posted','पोस्ट'], fresh:['JUST ADDED','अभी जुड़ी']
+};
+const t = k => (I[k] ? (I[k][lang === 'hi' ? 1 : 0] || I[k][0]) : k);
+const L2 = o => (o && typeof o === 'object') ? (o[lang] || o.en) : (o || '');
+
+/* ---------- prototype data (moves to Google Sheet in next version) ---------- */
+const DISTRICTS = [['Raipur','रायपुर'],['Bilaspur','बिलासपुर'],['Korba','कोरबा'],['Durg','दुर्ग'],['Janjgir-Champa','जांजगीर-चांपा'],['Raigarh','रायगढ़'],['Rajnandgaon','राजनांदगांव']];
+const dName = d => { const x = DISTRICTS.find(z => z[0] === d); return x ? (lang === 'hi' ? x[1] : x[0]) : d; };
+const LIST = [
+  { id:'m1', cat:'backhoe', brand:'JCB India', model:'3DX', title:{en:'2023 JCB 3DX',hi:'2023 जेसीबी 3DX'}, year:2023, hours:6000, price:25, dist:'Korba',
+    status:'available', photos:['assets/m1a.jpg','assets/m1b.jpg'], views:75, posted:'2026-12-02', neg:true, mkt:[23.13,23.75,24.95],
+    reg:'CG 12 AX 4471', chassis:'HAR3DXINH03251512', rc:true, ins:'Valid till Mar 2027', tyres:'80%', owner:'1st',
+    seller:{name:'G K Autowheels Pvt Ltd', type:'dealer'},
+    desc:{en:'Single owner, regularly serviced at the authorised workshop. Used on a highway project. All papers ready for transfer.',
+          hi:'एक ही मालिक, अधिकृत वर्कशॉप में नियमित सर्विस। हाईवे प्रोजेक्ट में चली। ट्रांसफर के सभी कागज़ तैयार।'} },
+  { id:'m2', cat:'backhoe', brand:'JCB India', model:'3DX Plus 4WD', title:{en:'2025 JCB 3DX Plus 4WD',hi:'2025 जेसीबी 3DX प्लस 4WD'}, year:2025, hours:4200, price:31, dist:'Raipur',
+    status:'available', photos:['assets/m2a.jpg','assets/m2b.jpg'], views:42, posted:'2026-12-05', neg:true, mkt:[30.2,31.5,33],
+    reg:'CG 04 PL 2208', chassis:'HAR3DXPLC05118823', rc:true, ins:'Valid till Aug 2027', tyres:'90%', owner:'1st',
+    seller:{name:'Ramesh Sahu', type:'owner'},
+    desc:{en:'4WD, almost new condition. Selling because of project completion. Warranty papers available.',
+          hi:'4WD, लगभग नई हालत। प्रोजेक्ट पूरा होने के कारण बेच रहे हैं। वारंटी के कागज़ उपलब्ध।'} },
+  { id:'m3', cat:'backhoe', brand:'Case', model:'770 EX-S', title:{en:'2021 Case 770 EX-S',hi:'2021 केस 770 EX-S'}, year:2021, hours:4500, price:10.31, dist:'Bilaspur',
+    status:'available', photos:['assets/m3a.jpg'], views:58, posted:'2026-11-30', neg:false, mkt:[9.8,10.9,12.2],
+    reg:'CG 10 BK 9036', chassis:'CNH770EXS2109345', rc:true, ins:'Expired – Oct 2026', tyres:'60%', owner:'2nd',
+    seller:{name:'Satya Earth Movers', type:'dealer'},
+    desc:{en:'Good working condition, low hours for the year. Ideal for brick kiln and sand work.',
+          hi:'अच्छी चालू हालत, साल के हिसाब से कम घंटे। ईंट भट्ठा और रेत के काम के लिए बढ़िया।'} },
+  { id:'s1', cat:'backhoe', brand:'Caterpillar', model:'424B', title:{en:'2017 Caterpillar 424B',hi:'2017 कैटरपिलर 424B'}, year:2017, hours:9000, price:6.7, dist:'Bilaspur',
+    status:'sold', photos:['assets/s1a.jpg'], views:131, posted:'2026-11-28', neg:false, mkt:[6.2,7,7.8],
+    reg:'CG 10 AM 1182', chassis:'CAT0424BJ2017771', rc:true, ins:'—', tyres:'50%', owner:'2nd',
+    seller:{name:'Moraj Sahu', type:'owner'},
+    desc:{en:'Sold through JCB Exchange.',hi:'JCB Exchange के ज़रिए बिकी।'} }
+];
+const PARTNERS = [['AU Small Finance Bank','AU','#6d2077'],['Sundaram Finance','SF','#1f4e9c'],['IndoStar Capital','IS','#00a99d'],['IKF Finance','IKF','#173a7a'],['Cholamandalam','CH','#c8102e'],['Shriram Finance','SR','#0b6e4f']];
+const DEALERS = [
+  { n:'G K Autowheels Pvt Ltd', a:{en:'Near Tatiband Chowk, Raipur',hi:'टाटीबंध चौक के पास, रायपुर'}, y:9 },
+  { n:'Satya Earth Movers', a:{en:'Transport Nagar, Bilaspur',hi:'ट्रांसपोर्ट नगर, बिलासपुर'}, y:15 }
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const lakh = p => '₹' + (+p).toFixed(2) + ' ' + t('lakh');
+const byId = id => LIST.concat(mine).find(x => x.id === id);
+const emi = (P, yr, n) => { const r = yr / 1200; return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n; };
+const ico = {
+  home:'<path d="M3 10.5L12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/>',
+  browse:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  sell:'<path d="M12 5v14M5 12h14"/>',
+  saved:'<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 10-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/>',
+  account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',
+  wa:'<path d="M21 11.5a8.4 8.4 0 01-12.5 7.4L3 21l2.1-5.4A8.4 8.4 0 1121 11.5z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  cmp:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1117.4 0"/>',
+  pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'
+};
+const svg = (k, s = 20, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400); }
+function openSheet(h) { $('#sh').innerHTML = '<div class="grab"></div>' + h; $('#ov').classList.add('on'); }
+function closeSheet() { $('#ov').classList.remove('on'); }
+const waLink = txt => `https://wa.me/${PHONE}?text=${encodeURIComponent(txt)}`;
+
+/* ---------- router ---------- */
+let filt = { q:'', cat:'all', dist:'', bud:'', sort:'new', tab:'available' };
+let sell = { step:1, photos:[] };
+function go(r) { if (location.hash === '#' + r) render(); else location.hash = r; }
+function goBack() { if (history.length > 1) history.back(); else go('home'); }
+window.addEventListener('hashchange', () => { closeSheet(); render(); window.scrollTo(0, 0); });
+
+function render() {
+  const [r, a] = (location.hash.slice(1) || 'home').split('/');
+  const top = ['home','browse','sell','saved','account'];
+  $('#hd').classList.toggle('sub', !top.includes(r));
+  $('#langBtn').innerHTML = lang === 'hi' ? 'EN | <b>हि</b>' : '<b>EN</b> | हि';
+  document.documentElement.lang = lang;
+  const V = { home, browse, m:detail, sell:sellPage, saved:savedPage, account, settings, compare:comparePage, finance, dealers, alerts:notifPage, enquiries, mine:minePage }[r] || home;
+  $('#view').innerHTML = V(a);
+  navBar(r); cmpBar(); bell();
+  if (r === 'finance') calcEmi();
+}
+function navBar(r) {
+  const it = ['home','browse','sell','saved','account'];
+  $('#nav').innerHTML = it.map(k => k === 'sell'
+    ? `<a href="#sell" class="sell ${r===k?'on':''}"><span class="c">${svg('sell',24,2.6)}</span>${t('sell')}</a>`
+    : `<a href="#${k}" class="${r===k?'on':''}">${svg(k,22)}${t(k)}</a>`).join('');
+}
+function cmpBar() {
+  const r = location.hash.slice(1).split('/')[0];
+  const on = cmp.length > 0 && r !== 'compare';
+  $('#cbar').classList.toggle('on', on);
+  $('#cbarTxt').textContent = `${t('compare')} (${cmp.length}/2)`;
+  $('#cbarBtn').textContent = t('compare') + ' →';
+}
+
+/* ---------- cards ---------- */
+function card(x, wide) {
+  const sv = saved.includes(x.id), cm = cmp.includes(x.id), so = x.status === 'sold';
+  const isNew = (Date.now() - new Date(x.posted)) < 7 * 864e5 && !so;
+  return `<div class="lc" onclick="go('m/${x.id}')">
+    <div class="im" style="background-image:url('${x.photos[0]}')">
+      <span class="bdg c">${isNew ? '● ' + t('fresh') : t(x.cat).toUpperCase()}</span>
+      ${so ? '' : `<button class="hrt ${sv?'on':''}" onclick="event.stopPropagation();toggleSave('${x.id}')" aria-label="Save">${svg('saved',19)}</button>`}
+      <span class="bdg ${so?'so':'av'}">${so ? t('soldB') : t('available')}</span>
+      <span class="bdg ph">📷 ${x.photos.length} ${t('photos')}</span>
+    </div>
+    <div class="bd">
+      <div class="br">${esc(x.brand).toUpperCase()} · ${esc(x.model)}</div>
+      <div class="tt">${esc(L2(x.title))}</div>
+      <div class="mt"><span class="s">${svg('cal',15)} ${x.year} &nbsp;${svg('gauge',15)} ${x.hours.toLocaleString('en-IN')} ${t('hrs')}</span><span class="pr">${lakh(x.price)}</span></div>
+      <div class="ft"><span style="display:flex;gap:5px;align-items:center">${svg('pin',15)} ${dName(x.dist)}</span>
+        ${so ? '' : `<button class="cmpck ${cm?'on':''}" onclick="event.stopPropagation();toggleCmp('${x.id}')"><i>${cm?'✓':''}</i>${t('compare')}</button>`}</div>
+    </div></div>`;
+}
+function toggleSave(id) {
+  if (!user) return needLogin(() => toggleSave(id));
+  saved = saved.includes(id) ? saved.filter(z => z !== id) : saved.concat(id); S.set('saved', saved); render();
+}
+function toggleCmp(id) {
+  if (cmp.includes(id)) cmp = cmp.filter(z => z !== id);
+  else { if (cmp.length >= 2) return toast(t('cmpMax')); cmp.push(id); }
+  S.set('cmp', cmp); render();
+  if (cmp.length === 2) toast(t('compare') + ' → ✓');
+}
+
+/* ---------- home ---------- */
+function home() {
+  const av = LIST.filter(x => x.status === 'available').sort((a, b) => b.posted.localeCompare(a.posted));
+  const so = LIST.filter(x => x.status === 'sold');
+  return `<div class="pg">
+    <div class="hero">
+      <h1>${t('heroA')}<br><b>${t('heroB')}</b></h1>
+      <div class="srch" onclick="go('browse');setTimeout(()=>{const q=document.getElementById('q');q&&q.focus()},80)">${svg('browse',19)} ${t('searchPh')}</div>
+      <div class="chips">${DISTRICTS.slice(0,5).map(d => `<button class="chip" onclick="filt.dist='${d[0]}';go('browse')">${svg('pin',13)} ${lang==='hi'?d[1]:d[0]}</button>`).join('')}</div>
+    </div>
+    <div class="tiles">
+      <a class="tile t1" href="#sell"><span class="ic">📷</span><b>${t('sellTile')}</b><span>${t('sellTileS')}</span></a>
+      <a class="tile t2" href="#finance"><span class="ic">💰</span><b>${t('finTile')}</b><span>${t('finTileS')}</span></a>
+    </div>
+    <div class="sec"><h3>${t('latest')}</h3><a href="#browse">${t('viewAll')} →</a></div>
+    <div class="hs">${av.map(x => card(x)).join('')}</div>
+    <div class="sec"><h3>${t('sold')}</h3><a href="#browse" onclick="filt.tab='sold'">${t('viewAll')} →</a></div>
+    ${so.map(soldRow).join('')}
+    <div class="sec"><h3>${t('partners')}</h3><a href="#finance">EMI →</a></div>
+    <div class="pts">${PARTNERS.map(p => `<a class="pt" href="#finance"><div class="lg" style="background:${p[2]}">${p[1]}</div>${p[0]}</a>`).join('')}</div>
+    <div class="sec"><h3>${t('services')}</h3></div>
+    <div class="svc">
+      <button onclick="enquiry(null,'pRto')"><span>📄</span>${t('rto')}</button>
+      <button onclick="enquiry(null,'pInsp')"><span>🔧</span>${t('insp')}</button>
+      <button onclick="enquiry(null,'pTrans')"><span>🚛</span>${t('trans')}</button>
+    </div>
+    <div class="sec"><h3>${t('dealers')}</h3><a href="#dealers">${t('viewAll')} →</a></div>
+    ${dealerCard(DEALERS[0])}
+    ${helpCard()}
+  </div>`;
+}
+function soldRow(x) {
+  return `<div class="sr" onclick="go('m/${x.id}')"><div class="im" style="background-image:url('${x.photos[0]}')"></div>
+    <div style="flex:1"><b>${esc(L2(x.title))}</b><span class="sm muted">${dName(x.dist)} · ${x.hours.toLocaleString('en-IN')} ${t('hrs')}</span></div>
+    <div style="text-align:right"><span class="bdg so" style="position:static;display:inline-block">${t('soldB')}</span><div style="font-weight:800;margin-top:4px">${lakh(x.price)}</div></div></div>`;
+}
+function dealerCard(d) {
+  return `<div class="card dl" style="margin-bottom:10px"><div class="av">${d.n[0]}</div>
+    <div style="flex:1"><b>${esc(d.n)}</b><div class="sm muted">${L2(d.a)}</div><span class="vchip">✓ ${d.y} ${t('yrsBiz')}</span></div>
+    <a class="ib" style="background:#f2f3f5;color:var(--ink)" href="tel:+${PHONE}">${svg('phone',18)}</a></div>`;
+}
+function helpCard() {
+  return `<div class="card" style="margin-top:18px"><b style="font-size:16px">${t('help')}</b><div class="sm muted" style="margin:2px 0 12px">${t('helpS')}</div>
+    <div class="row"><a class="btn b-o" href="tel:+${PHONE}">${svg('phone',18)} ${t('call')}</a><a class="btn b-w" target="_blank" rel="noopener" href="${waLink('Hello JCB Exchange, I need help.')}">${svg('wa',18)} ${t('whatsapp')}</a></div></div>`;
+}
+
+/* ---------- browse ---------- */
+const BUDGETS = [['', 'anyBudget'], ['0-10', '< ₹10 L'], ['10-20', '₹10–20 L'], ['20-30', '₹20–30 L'], ['30-999', '₹30 L +']];
+function matches(x, f) {
+  const q = (f.q || '').toLowerCase().trim();
+  if (q && !(x.title.en + ' ' + x.title.hi + ' ' + x.brand + ' ' + x.model + ' ' + x.dist + ' ' + dName(x.dist)).toLowerCase().includes(q)) return false;
+  if (f.cat && f.cat !== 'all' && x.cat !== f.cat) return false;
+  if (f.dist && x.dist !== f.dist) return false;
+  if (f.bud) { const [a, b] = f.bud.split('-').map(Number); if (x.price < a || x.price >= b) return false; }
+  return true;
+}
+function browse() {
+  let r = LIST.filter(x => x.status === filt.tab && matches(x, filt));
+  const so = { new:(a,b)=>b.posted.localeCompare(a.posted), lo:(a,b)=>a.price-b.price, hi:(a,b)=>b.price-a.price, hr:(a,b)=>a.hours-b.hours }[filt.sort];
+  r.sort(so);
+  return `<div class="pg">
+    <div style="position:relative"><input class="inp" id="q" placeholder="${t('searchPh')}" value="${esc(filt.q)}" oninput="filt.q=this.value;updList()" style="padding-left:40px">
+      <span style="position:absolute;left:13px;top:12px;color:var(--mut)">${svg('browse',18)}</span></div>
+    <div class="chips" style="margin-top:10px">${['all','backhoe','excavator','loader'].map(c => `<button class="chip ${filt.cat===c?'on':''}" onclick="filt.cat='${c}';render()">${t(c)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px">
+      <select class="inp" onchange="filt.dist=this.value;render()"><option value="">${t('anyDist')}</option>${DISTRICTS.map(d => `<option value="${d[0]}" ${filt.dist===d[0]?'selected':''}>${lang==='hi'?d[1]:d[0]}</option>`).join('')}</select>
+      <select class="inp" onchange="filt.bud=this.value;render()">${BUDGETS.map(b => `<option value="${b[0]}" ${filt.bud===b[0]?'selected':''}>${b[0]?b[1]:t(b[1])}</option>`).join('')}</select>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:center">
+      <div class="chips" style="flex:none"><button class="chip ${filt.tab==='available'?'on':''}" onclick="filt.tab='available';render()">${t('forSale')}</button><button class="chip ${filt.tab==='sold'?'on':''}" onclick="filt.tab='sold';render()">${t('soldTab')}</button></div>
+      <select class="inp" style="padding:9px" onchange="filt.sort=this.value;render()">${[['new','sortNew'],['lo','sortLo'],['hi','sortHi'],['hr','sortHr']].map(s => `<option value="${s[0]}" ${filt.sort===s[0]?'selected':''}>${t(s[1])}</option>`).join('')}</select>
+    </div>
+    <div id="lst">${listHtml(r)}</div>
+  </div>`;
+}
+function listHtml(r) {
+  return `<div class="row" style="margin:14px 2px 10px;align-items:center"><span class="sm muted">${r.length} ${t('showing')}</span>
+    ${filt.tab==='available' ? `<button class="sm" style="flex:none;color:var(--yd);font-weight:700" onclick="addAlert()">🔔 ${t('notifyMe')}</button>` : ''}</div>
+    ${r.length ? r.map(x => filt.tab === 'sold' ? soldRow(x) : card(x)).join('') : `<div class="empty"><div class="e">🔍</div>${t('noRes')}</div>`}`;
+}
+function updList() {
+  const r = LIST.filter(x => x.status === filt.tab && matches(x, filt));
+  $('#lst').innerHTML = listHtml(r);
+}
+function alertLabel(a) {
+  const p = [];
+  if (a.q) p.push('"' + esc(a.q) + '"');
+  if (a.cat && a.cat !== 'all') p.push(t(a.cat));
+  if (a.dist) p.push(dName(a.dist));
+  if (a.bud) p.push((BUDGETS.find(b => b[0] === a.bud) || [,''])[1]);
+  return p.join(' · ') || t('anyMachine');
+}
+function addAlert() {
+  if (!user) return needLogin(addAlert);
+  alerts.push({ id:Date.now(), q:filt.q, cat:filt.cat, dist:filt.dist, bud:filt.bud }); S.set('alerts', alerts); toast(t('alertSet')); bell();
+}
+
+/* ---------- detail ---------- */
+function detail(id) {
+  const x = byId(id); if (!x) return `<div class="empty">Not found</div>`;
+  const so = x.status === 'sold', sv = saved.includes(x.id), cm = cmp.includes(x.id);
+  const [mn, ty, mx] = x.mkt || [x.price, x.price, x.price];
+  const pos = Math.max(3, Math.min(97, ((x.price - mn) / ((mx - mn) || 1)) * 100));
+  const band = x.price > mx ? ['above','#fff7ed','#c2410c'] : x.price <= ty ? ['good','#ecfdf5','#047857'] : ['fair','#eff6ff','#1d4ed8'];
+  const em = emi(x.price * 1e5 * 0.8, 14, 36);
+  const ver = x.seller.type === 'dealer' ? t('verDealer') : t('verOwner');
+  return `<div class="pg dt">
+    <div class="galw"><div class="gal" id="gal" onscroll="galCount(this,${x.photos.length})">${x.photos.map(p => `<div style="background-image:url('${p}')"></div>`).join('')}</div>
+      <span class="cnt" id="galc">📷 1 / ${x.photos.length}</span>
+      ${so ? '<span class="bdg so" style="top:12px;left:12px;bottom:auto">' + t('soldB') + '</span>' : ''}</div>
+    <h1>${esc(L2(x.title))}</h1>
+    <div class="sub"><span>${svg('pin',14)} ${dName(x.dist)}</span><span>${svg('gauge',14)} ${x.hours.toLocaleString('en-IN')} ${t('hrs')}</span><span>👁 ${x.views || 0} ${t('views')}</span><span>${t('posted')}: ${new Date(x.posted).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span></div>
+    <div class="pbox">${x.neg && !so ? `<span class="ng">${t('neg')}</span>` : ''}
+      <div class="lb">${so ? t('soldPrice') : t('askPrice')}</div><div class="p">${inr(x.price * 1e5)}</div>
+      ${so ? '' : `<a class="emi" href="#finance" onclick="finP=${x.price}">${t('emiFrom')} ${inr(em)}${t('perMo')}</a>`}</div>
+    ${x.mkt ? `<div class="card mk"><div class="sm" style="font-weight:800;letter-spacing:.6px;color:var(--mut)">📊 ${t('mkt')}</div>
+      <div class="bar"><span class="pin" style="left:${pos}%"></span></div>
+      <div class="ends"><span>${lakh(mn)}</span><span class="muted" style="font-weight:600">${t('typical')} ${lakh(ty)}</span><span>${lakh(mx)}</span></div>
+      <span class="tagp" style="background:${band[1]};color:${band[2]}">${t(band[0])}</span>
+      <div class="sm muted" style="margin-top:6px">${t('mktNote')}</div></div>` : ''}
+    ${so ? '' : `<div class="acts">
+      <button class="btn b-d" onclick="enquiry('${x.id}','pBuy')">🛒 ${t('enquire')}</button>
+      <div class="row"><a class="btn b-y" href="tel:+${PHONE}">${svg('phone',18)} ${t('call')}</a>
+      <a class="btn b-w" target="_blank" rel="noopener" href="${waLink(`Hi, I am interested in ${x.title.en}, ${x.dist}, asking ${lakh(x.price)}. Is it available? ${shareUrl(x.id)}`)}">${svg('wa',18)} ${t('whatsapp')}</a></div></div>
+    <div class="mini">
+      <button class="${sv?'on':''}" onclick="toggleSave('${x.id}')">${svg('saved',21)}${sv?t('savedL'):t('save')}</button>
+      <button onclick="shareIt('${x.id}')">${svg('share',21)}${t('share')}</button>
+      <button style="${cm?'color:var(--ink)':''}" onclick="toggleCmp('${x.id}')">${svg('cmp',21)}${t('compare')}${cm?' ✓':''}</button>
+    </div>`}
+    <div class="sec"><h3>${t('details')}</h3></div>
+    <div class="kv">
+      ${[['year',x.year],['hours',x.hours.toLocaleString('en-IN')],['brand',x.brand],['model',x.model],['cat',t(x.cat)],['loc',dName(x.dist)],
+         ['owner',x.owner||'—'],['tyres',x.tyres||'—'],['rc',x.rc?'✓ '+t('yes'):t('no')],['ins',x.ins||'—'],['regNo',x.reg||'—'],['chassis',x.chassis||'—']]
+        .map(k => `<div><small>${t(k[0])}</small><b>${esc(k[1])}</b></div>`).join('')}
+    </div>
+    <div class="sec"><h3>${t('about')}</h3></div>
+    <p style="line-height:1.6">${esc(L2(x.desc))}</p>
+    <div class="sec"><h3>${t('seller')}</h3></div>
+    <div class="card dl"><div class="av">${esc(x.seller.name[0])}</div><div style="flex:1"><b>${esc(x.seller.name)}</b><br><span class="vchip">✓ ${ver}</span></div></div>
+    ${so ? '' : `<button class="btn b-o" style="margin-top:12px" onclick="enquiry('${x.id}','pVideo')">🎥 ${t('liveVid')}</button>
+    <details class="ck" style="margin-top:14px"><summary>🔧 ${t('ckT')} <span>▾</span></summary><ol>${[1,2,3,4,5].map(i => `<li>${t('ck'+i)}</li>`).join('')}</ol></details>
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span style="font-size:26px">📄</span><div style="flex:1"><b>${t('rtoT')}</b><div class="sm muted">${t('rtoS')}</div></div><button class="chip" onclick="enquiry('${x.id}','pRto')">→</button></div>`}
+  </div>`;
+}
+function galCount(el, n) { const i = Math.round(el.scrollLeft / el.clientWidth) + 1; $('#galc').textContent = `📷 ${i} / ${n}`; }
+function shareUrl(id) { return location.href.split('#')[0].split('?')[0] + '#m/' + id; }
+async function shareIt(id) {
+  const x = byId(id), url = shareUrl(id), text = `${x.title.en} – ${lakh(x.price)}, ${x.dist}. See photos on JCB Exchange:`;
+  if (navigator.share) { try { await navigator.share({ title:x.title.en, text, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank'); }
+}
+
+/* ---------- login ---------- */
+let afterLogin = null;
+function needLogin(cb) { afterLogin = cb; loginSheet(); }
+function loginSheet() {
+  openSheet(`<h3>${t('loginT')}</h3><p class="sm muted">${t('loginS')}</p>
+    <label class="l">${t('name')}</label><input class="inp" id="lgN" autocomplete="name">
+    <label class="l">${t('mobile')}</label><input class="inp" id="lgM" inputmode="numeric" maxlength="10" autocomplete="tel">
+    <label class="l">${t('pass')}</label><input class="inp" id="lgP" type="password" placeholder="12345678">
+    <button class="btn b-y" style="margin-top:18px" onclick="doLogin()">${t('login')}</button>`);
+}
+function doLogin() {
+  const n = $('#lgN').value.trim(), m = $('#lgM').value.replace(/\D/g, ''), p = $('#lgP').value;
+  if (!/^[6-9]\d{9}$/.test(m)) return toast(t('badMob'));
+  const users = S.get('users', {});
+  if (users[m]) { if (users[m].pw !== p) return toast(t('badPass')); }
+  else { if (!n) return toast(t('needName')); if (p !== '12345678') return toast(t('newPass')); users[m] = { name:n, pw:p }; S.set('users', users); }
+  user = { name:users[m].name, mobile:m }; S.set('user', user);
+  closeSheet(); toast(t('welcome') + ', ' + user.name.split(' ')[0]);
+  const cb = afterLogin; afterLogin = null; cb ? cb() : render();
+}
+
+/* ---------- enquiry ---------- */
+function enquiry(id, purpose) {
+  if (!user) return needLogin(() => enquiry(id, purpose));
+  const x = id ? byId(id) : null;
+  const opts = x ? ['pBuy','pVisit','pVideo','pLoan','pRto'] : ['pRto','pInsp','pTrans','pLoan','pGen'];
+  openSheet(`<h3>${t('enqT')}</h3><p class="sm muted">${x ? esc(L2(x.title)) + ' · ' + lakh(x.price) : t('enqS')}</p>
+    <label class="l">${t('purpose')}</label><select class="inp" id="eqP">${opts.map(o => `<option value="${o}" ${o===purpose?'selected':''}>${t(o)}</option>`).join('')}</select>
+    <label class="l">${t('name')}</label><input class="inp" id="eqN" value="${esc(user.name)}">
+    <label class="l">${t('mobile')}</label><input class="inp" id="eqM" inputmode="numeric" maxlength="10" value="${esc(user.mobile)}">
+    ${x ? `<label class="l">${t('offer')}</label><input class="inp" id="eqO" inputmode="decimal">` : ''}
+    <label class="l">${t('msg')}</label><textarea class="inp" id="eqT" rows="2"></textarea>
+    <button class="btn b-d" style="margin-top:18px" onclick="sendEnq(${x ? `'${x.id}'` : 'null'})">${t('send')}</button>`);
+}
+function sendEnq(id) {
+  const x = id ? byId(id) : null;
+  const e = { id:Date.now(), mid:id, title:x ? x.title.en : '', purpose:$('#eqP').value, name:$('#eqN').value.trim(), mobile:$('#eqM').value.trim(),
+              offer:$('#eqO') ? $('#eqO').value.trim() : '', msg:$('#eqT').value.trim(), at:new Date().toISOString() };
+  if (!e.name || !/^\d{10}$/.test(e.mobile)) return toast(t('fillAll'));
+  enq.unshift(e); S.set('enq', enq);
+  const txt = `Enquiry: ${I[e.purpose][0]}${x ? ' – ' + x.title.en + ' (' + x.dist + ', ' + lakh(x.price) + ')' : ''}\nName: ${e.name}\nMobile: ${e.mobile}${e.offer ? '\nOffer: ₹' + e.offer + ' Lakh' : ''}${e.msg ? '\n' + e.msg : ''}`;
+  openSheet(`<div style="text-align:center;padding:10px 0"><div style="font-size:48px">✅</div><h3>${t('enqDone')}</h3><p class="sm muted" style="margin:6px 0 18px">${t('enqDoneS')}</p></div>
+    <a class="btn b-w" target="_blank" rel="noopener" href="${waLink(txt)}">${svg('wa',18)} ${t('alsoWa')}</a>
+    <button class="btn b-o" style="margin-top:10px" onclick="closeSheet()">${t('done')}</button>`);
+}
+
+/* ---------- saved & alerts ---------- */
+let savedTab = 'm';
+function savedPage() {
+  if (!user) return loginPrompt();
+  const L = saved.map(byId).filter(Boolean);
+  return `<div class="pg"><h2 class="t">${t('saved')}</h2>
+    <div class="chips" style="margin-bottom:14px"><button class="chip ${savedTab==='m'?'on':''}" onclick="savedTab='m';render()">${t('machines')} (${L.length})</button><button class="chip ${savedTab==='a'?'on':''}" onclick="savedTab='a';render()">🔔 ${t('alertsL')} (${alerts.length})</button></div>
+    ${savedTab === 'm'
+      ? (L.length ? L.map(x => card(x)).join('') : `<div class="empty"><div class="e">♡</div>${t('noSaved')}</div>`)
+      : (alerts.length ? alerts.map(a => { const n = LIST.filter(x => x.status === 'available' && matches(x, a)).length;
+          return `<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:10px"><span style="font-size:22px">🔔</span><div style="flex:1"><b>${alertLabel(a)}</b><div class="sm muted">${n} ${t('matches')}</div></div>
+          <button class="chip" onclick="useAlert(${a.id})">→</button>
+          <button class="chip" onclick="alerts=alerts.filter(z=>z.id!==${a.id});S.set('alerts',alerts);render()">✕</button></div>`; }).join('')
+        : `<div class="empty"><div class="e">🔔</div>${t('noAlerts')}</div>`)}
+  </div>`;
+}
+function useAlert(id) { const a = alerts.find(z => z.id === id); if (!a) return; Object.assign(filt, { q:a.q, cat:a.cat, dist:a.dist, bud:a.bud, tab:'available' }); go('browse'); }
+function notifList() {
+  const out = [];
+  alerts.forEach(a => LIST.filter(x => x.status === 'available' && matches(x, a)).forEach(x => out.push({ x, a })));
+  return out;
+}
+function bell() { $('#bellDot').style.display = notifList().length > seenN ? 'block' : 'none'; }
+function notifPage() {
+  const n = notifList(); seenN = n.length; S.set('seenN', seenN); setTimeout(bell);
+  return `<div class="pg"><h2 class="t">${t('notif')}</h2>
+    ${n.length ? n.map(o => `<div class="sr" onclick="go('m/${o.x.id}')"><div class="im" style="background-image:url('${o.x.photos[0]}')"></div><div style="flex:1"><b>${esc(L2(o.x.title))} – ${lakh(o.x.price)}</b><span class="sm muted">🔔 ${alertLabel(o.a)}</span></div></div>`).join('')
+      : `<div class="empty"><div class="e">🔔</div>${t('noNotif')}<br><br><span class="sm">${t('noAlerts')}</span></div>`}</div>`;
+}
+
+/* ---------- compare ---------- */
+function comparePage() {
+  const L = cmp.map(byId).filter(Boolean);
+  if (L.length < 2) return `<div class="pg"><h2 class="t">${t('cmpT')}</h2><div class="empty"><div class="e">⚖️</div>${t('cmpNeed')}</div>
+    ${L.length ? card(L[0]) : ''}<a class="btn b-y" href="#browse">${t('browse')} →</a></div>`;
+  const rel = x => { const m = x.mkt; if (!m) return '—'; return x.price > m[2] ? '🔺 ' + t('above') : x.price <= m[1] ? '✅ ' + t('good') : '🟦 ' + t('fair'); };
+  const rows = [['', x => `<img src="${x.photos[0]}" alt=""><b style="display:block;margin-top:6px">${esc(L2(x.title))}</b>`],
+    ['price', x => `<b>${lakh(x.price)}</b>`], ['vsMkt', rel], ['year', x => x.year], ['hours', x => x.hours.toLocaleString('en-IN')],
+    ['loc', x => dName(x.dist)], ['owner', x => x.owner], ['tyres', x => x.tyres], ['ins', x => esc(x.ins)], ['seller', x => esc(x.seller.name)],
+    ['', x => `<button class="btn b-d" style="padding:9px;font-size:13px" onclick="go('m/${x.id}')">→</button>`]];
+  return `<div class="pg"><div class="row" style="align-items:center"><h2 class="t">${t('cmpT')}</h2><button class="chip" style="flex:none" onclick="cmp=[];S.set('cmp',cmp);render()">${t('clear')}</button></div>
+    <table class="cmp">${rows.map(r => `<tr><td>${r[0] ? t(r[0]) : ''}</td>${L.map(x => `<td>${r[1](x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+
+/* ---------- finance ---------- */
+let finP = 25, finD = 20, finR = 14, finN = 36;
+function finance() {
+  return `<div class="pg"><h2 class="t">${t('finT')}</h2>
+    <div class="card">
+      <label class="l">${t('mPrice')}: <b style="color:var(--ink)" id="fpV"></b></label><input class="rng" type="range" min="2" max="60" step="0.5" value="${finP}" oninput="finP=+this.value;calcEmi()">
+      <label class="l">${t('down')}: <b style="color:var(--ink)" id="fdV"></b></label><input class="rng" type="range" min="10" max="60" step="5" value="${finD}" oninput="finD=+this.value;calcEmi()">
+      <label class="l">${t('rate')}: <b style="color:var(--ink)" id="frV"></b></label><input class="rng" type="range" min="9" max="24" step="0.5" value="${finR}" oninput="finR=+this.value;calcEmi()">
+      <label class="l">${t('tenure')}: <b style="color:var(--ink)" id="fnV"></b></label><input class="rng" type="range" min="12" max="60" step="6" value="${finN}" oninput="finN=+this.value;calcEmi()">
+      <div class="emiout"><span class="sm">${t('yourEmi')}</span><b id="emiV"></b><span class="sm" id="emiS"></span></div>
+      <p class="sm muted" style="margin-top:8px">${t('emiNote')}</p>
+      <button class="btn b-y" style="margin-top:12px" onclick="enquiry(null,'pLoan')">${t('quote')} →</button>
+    </div>
+    <div class="sec"><h3>${t('partners')}</h3></div>
+    <div class="pts">${PARTNERS.map(p => `<div class="pt"><div class="lg" style="background:${p[2]}">${p[1]}</div>${p[0]}</div>`).join('')}</div>
+  </div>`;
+}
+function calcEmi() {
+  const P = finP * 1e5 * (1 - finD / 100), m = emi(P, finR, finN);
+  $('#fpV').textContent = lakh(finP); $('#fdV').textContent = finD + '% (' + inr(finP * 1e5 * finD / 100) + ')';
+  $('#frV').textContent = finR + '%'; $('#fnV').textContent = finN + ' ' + t('months');
+  $('#emiV').textContent = inr(m);
+  $('#emiS').textContent = `${t('loanAmt')} ${inr(P)} · ${t('totInt')} ${inr(m * finN - P)}`;
+}
+
+/* ---------- sell ---------- */
+function sellPage() {
+  if (!user) return loginPrompt();
+  const s = sell, st = `<div class="stp">${[1,2,3].map(i => `<i class="${s.step>=i?'on':''}"></i>`).join('')}</div>`;
+  let body = '';
+  if (s.step === 1) body = `<h3 style="font-size:17px">1. ${t('s1')}</h3><p class="sm muted" style="margin:4px 0 14px">${t('s1h')}</p>
+    <div class="phs">${s.photos.map((p, i) => `<div style="background-image:url('${p}')"><button onclick="sell.photos.splice(${i},1);render()">✕</button></div>`).join('')}
+      ${s.photos.length < 6 ? `<label>📷<span>${t('addPh')}</span><input type="file" accept="image/*" multiple hidden onchange="addPhotos(this.files)"></label>` : ''}</div>
+    <button class="btn b-y" style="margin-top:18px" onclick="if(!sell.photos.length)return toast(t('needPh'));sell.step=2;render()">${t('next')} →</button>`;
+  if (s.step === 2) body = `<h3 style="font-size:17px">2. ${t('s2')}</h3>
+    <label class="l">${t('cat')} *</label><select class="inp" id="sC">${['backhoe','excavator','loader'].map(c => `<option value="${c}" ${s.cat===c?'selected':''}>${t(c)}</option>`).join('')}</select>
+    <div class="row"><div><label class="l">${t('brand')} *</label><input class="inp" id="sB" list="brands" value="${esc(s.brand||'')}"><datalist id="brands"><option>JCB India</option><option>Case</option><option>Caterpillar</option><option>Mahindra</option><option>ACE</option><option>Tata Hitachi</option></datalist></div>
+      <div><label class="l">${t('model')} *</label><input class="inp" id="sM" placeholder="3DX" value="${esc(s.model||'')}"></div></div>
+    <div class="row"><div><label class="l">${t('year')} *</label><input class="inp" id="sY" inputmode="numeric" maxlength="4" value="${esc(s.year||'')}"></div>
+      <div><label class="l">${t('hours')} *</label><input class="inp" id="sH" inputmode="numeric" value="${esc(s.hours||'')}"></div></div>
+    <div class="row"><div><label class="l">${t('district')} *</label><select class="inp" id="sD">${DISTRICTS.map(d => `<option value="${d[0]}" ${s.dist===d[0]?'selected':''}>${lang==='hi'?d[1]:d[0]}</option>`).join('')}</select></div>
+      <div><label class="l">${t('rcAv')}</label><select class="inp" id="sR"><option value="1">${t('yes')}</option><option value="0" ${s.rc===false?'selected':''}>${t('no')}</option></select></div></div>
+    <div class="row" style="margin-top:18px"><button class="btn b-o" onclick="saveStep2(1)">← ${t('backB')}</button><button class="btn b-y" onclick="saveStep2(3)">${t('next')} →</button></div>`;
+  if (s.step === 3) {
+    const sim = LIST.filter(x => x.brand.toLowerCase() === (s.brand || '').toLowerCase() && x.mkt);
+    const hint = sim.length ? `<div class="card sm" style="margin-top:12px;background:#fffbeb;border-color:#fde68a">💡 ${t('similar')} <b>${lakh(Math.min(...sim.map(x => x.mkt[0])))} – ${lakh(Math.max(...sim.map(x => x.mkt[2])))}</b></div>` : '';
+    body = `<h3 style="font-size:17px">3. ${t('s3')}</h3>${hint}
+    <label class="l">${t('expPrice')} *</label><input class="inp" id="sP" inputmode="decimal" value="${esc(s.price||'')}">
+    <label class="cmpck ${s.neg!==false?'on':''}" style="margin-top:12px" onclick="sell.neg=sell.neg===false;this.classList.toggle('on');this.querySelector('i').textContent=this.classList.contains('on')?'✓':''"><i>${s.neg!==false?'✓':''}</i>${t('neg')}</label>
+    <label class="l">${t('desc')}</label><textarea class="inp" id="sT" rows="3">${esc(s.desc||'')}</textarea>
+    <div class="row" style="margin-top:18px"><button class="btn b-o" onclick="sell.price=$('#sP').value;sell.desc=$('#sT').value;sell.step=2;render()">← ${t('backB')}</button><button class="btn b-d" onclick="submitSell()">${t('submit')}</button></div>`;
+  }
+  return `<div class="pg"><h2 class="t">${t('sellT')}</h2>${st}<div class="card">${body}</div>
+    ${mine.length ? `<a class="btn b-o" style="margin-top:14px" href="#mine">${t('myList')} (${mine.length}) →</a>` : ''}</div>`;
+}
+function addPhotos(files) {
+  [...files].slice(0, 6 - sell.photos.length).forEach(f => {
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const M = 900, k = Math.min(1, M / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      sell.photos.push(c.toDataURL('image/jpeg', 0.6)); URL.revokeObjectURL(url); render();
+    };
+    img.src = url;
+  });
+}
+function saveStep2(to) {
+  Object.assign(sell, { cat:$('#sC').value, brand:$('#sB').value.trim(), model:$('#sM').value.trim(), year:$('#sY').value.trim(), hours:$('#sH').value.trim(), dist:$('#sD').value, rc:$('#sR').value === '1' });
+  if (to === 3 && (!sell.brand || !sell.model || !/^(19|20)\d\d$/.test(sell.year) || !sell.hours)) return toast(t('fillAll'));
+  sell.step = to; render();
+}
+function submitSell() {
+  const p = parseFloat($('#sP').value); sell.desc = $('#sT').value.trim();
+  if (!(p > 0)) return toast(t('fillAll'));
+  const x = { id:'u' + Date.now(), cat:sell.cat, brand:sell.brand, model:sell.model, title:{en:`${sell.year} ${sell.brand} ${sell.model}`}, year:+sell.year, hours:+sell.hours, price:p,
+    dist:sell.dist, status:'review', photos:sell.photos.slice(), views:0, posted:new Date().toISOString().slice(0,10), neg:sell.neg !== false, rc:sell.rc,
+    owner:'—', tyres:'—', ins:'—', seller:{ name:user.name, type:'owner' }, desc:{ en:sell.desc || '—' } };
+  mine.unshift(x);
+  if (!S.set('mine', mine)) { mine.shift(); return; }
+  sell = { step:1, photos:[] }; toast(t('listed')); go('mine');
+}
+function minePage() {
+  return `<div class="pg"><h2 class="t">${t('myList')}</h2>
+    ${mine.length ? mine.map(x => `<div class="sr" onclick="go('m/${x.id}')"><div class="im" style="background-image:url('${x.photos[0]}')"></div><div style="flex:1"><b>${esc(x.title.en)}</b><span class="sm muted">${lakh(x.price)} · ${dName(x.dist)}</span></div><span class="st">${t('review')}</span></div>`).join('')
+      : `<div class="empty"><div class="e">📋</div>${t('noMine')}</div>`}
+    <a class="btn b-y" style="margin-top:12px" href="#sell">+ ${t('sellTile')}</a></div>`;
+}
+function enquiries() {
+  return `<div class="pg"><h2 class="t">${t('myEnq')}</h2>
+    ${enq.length ? enq.map(e => `<div class="card" style="margin-bottom:10px"><b>${t(e.purpose)}</b>${e.title ? ' – ' + esc(e.title) : ''}
+      <div class="sm muted" style="margin-top:3px">${new Date(e.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${e.offer ? ' · ₹' + esc(e.offer) + ' L' : ''}</div></div>`).join('')
+      : `<div class="empty"><div class="e">💬</div>${t('noEnq')}</div>`}</div>`;
+}
+
+/* ---------- account & settings ---------- */
+function loginPrompt() {
+  return `<div class="pg"><div class="empty"><div class="e">👤</div>${t('loginToSee')}</div><button class="btn b-y" onclick="loginSheet()">${t('loginT')}</button>${helpCard()}</div>`;
+}
+function account() {
+  if (!user) return `<div class="pg"><h2 class="t">${t('myAcc')}</h2><div class="empty"><div class="e">👤</div>${t('loginToSee')}</div>
+    <button class="btn b-y" onclick="loginSheet()">${t('loginT')}</button>
+    <div class="menu"><a href="#settings"><span class="ic">${svg('gear',17)}</span>${t('settings')}<span class="ar">›</span></a></div></div>`;
+  return `<div class="pg">
+    <div class="prof"><div class="a">${esc(user.name[0].toUpperCase())}</div><div><b style="font-size:18px">${esc(user.name)}</b><div class="sm" style="opacity:.8">📱 ${esc(user.mobile)}</div></div></div>
+    <div class="menu">
+      <a href="#enquiries"><span class="ic">💬</span>${t('myEnq')}${enq.length ? `<span class="n">${enq.length}</span>` : '<span class="ar">›</span>'}</a>
+      <a href="#mine"><span class="ic">📋</span>${t('myList')}${mine.length ? `<span class="n">${mine.length}</span>` : '<span class="ar">›</span>'}</a>
+      <a href="#saved"><span class="ic">♡</span>${t('saved')} &amp; ${t('alertsL')}<span class="ar">›</span></a>
+      <a href="#compare"><span class="ic">⚖️</span>${t('cmpT')}<span class="ar">›</span></a>
+      <a href="#finance"><span class="ic">💰</span>${t('finT')}<span class="ar">›</span></a>
+      <a href="#dealers"><span class="ic">🏢</span>${t('dealersT')}<span class="ar">›</span></a>
+    </div>
+    <div class="menu">
+      <button onclick="pwSheet()"><span class="ic">🔑</span>${t('chPass')}<span class="ar">›</span></button>
+      <a href="#settings"><span class="ic">${svg('gear',17)}</span>${t('settings')}<span class="ar">›</span></a>
+    </div>
+    ${helpCard()}</div>`;
+}
+function pwSheet() {
+  openSheet(`<h3>${t('chPass')}</h3><label class="l">${t('newPw')}</label><input class="inp" id="pw1" type="password">
+    <button class="btn b-y" style="margin-top:16px" onclick="setPw()">${t('done')}</button>`);
+}
+function setPw() {
+  const p = $('#pw1').value; if (p.length < 8) return toast(t('pwShort'));
+  const u = S.get('users', {}); if (u[user.mobile]) { u[user.mobile].pw = p; S.set('users', u); }
+  closeSheet(); toast(t('pwDone'));
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function installApp() {
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render(); }
+  else toast(/iphone|ipad|ipod/i.test(navigator.userAgent) ? t('iosInst') : t('andInst'));
+}
+function settings() {
+  return `<div class="pg"><h2 class="t">${t('settings')}</h2>
+    <div class="menu">
+      <button onclick="toggleLang()"><span class="ic">🌐</span>${t('language')}<span class="ar" style="color:var(--ink);font-weight:700">${lang === 'hi' ? 'हिंदी' : 'English'}</span></button>
+      ${isStandalone() ? `<div style="display:flex;gap:12px;align-items:center;padding:14px;font-weight:600"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:#f2f3f5;display:flex;align-items:center;justify-content:center">📲</span>${t('installed')} ✓</div>`
+        : `<button onclick="installApp()"><span class="ic">📲</span>${t('install')}<span class="ar">›</span></button>`}
+      <button onclick="hardReload()"><span class="ic">⬆️</span>${t('upgrade')}<span class="ar">v${APP_VER}</span></button>
+    </div>
+    <div class="menu">
+      <a href="tel:+${PHONE}"><span class="ic">📞</span>${PHONE_SHOW}<span class="ar">›</span></a>
+      <a target="_blank" rel="noopener" href="${waLink('Hello JCB Exchange')}"><span class="ic">💬</span>WhatsApp<span class="ar">›</span></a>
+      <a href="mailto:${EMAIL}"><span class="ic">✉️</span>${EMAIL}<span class="ar">›</span></a>
+    </div>
+    <p class="sm muted" style="text-align:center;margin-top:8px">${t('demo')}</p>
+    ${user ? `<div class="menu"><button style="color:var(--rd)" onclick="user=null;S.set('user',null);toast(t('loggedOut'));go('home')"><span class="ic">↩</span>${t('logout')}</button></div>` : ''}
+    <div class="weave">
+      <span class="sm muted">${t('dev')}</span>
+      <a href="https://weavesolution.com/" target="_blank" rel="noopener"><img src="https://weavesolution.com/assets/logo.png" alt="Weave Solutions" onerror="this.outerHTML='<b>Weave Solutions</b>'"></a>
+      <span class="sm muted">JCB Exchange · ${t('version')} ${APP_VER}</span>
+    </div></div>`;
+}
+function dealers() {
+  return `<div class="pg"><h2 class="t">${t('dealersT')}</h2>${DEALERS.map(dealerCard).join('')}${helpCard()}</div>`;
+}
+function toggleLang() { lang = lang === 'en' ? 'hi' : 'en'; S.set('lang', lang); render(); }
+
+/* ---------- versions & offline ---------- */
+async function hardReload() {
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+}
+async function checkVersion() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' }); const j = await r.json();
+    if (j.version && j.version !== APP_VER) { $('#updTxt').textContent = t('newVer') + ' (v' + j.version + ')'; $('#updBtn').textContent = t('upd'); $('#upd').classList.add('on'); }
+  } catch (e) {}
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+render(); checkVersion();
+</script>
+</body>
+</html>

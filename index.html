@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install JCB Exchange App</title>
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#121212;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:440px;padding:36px 22px 28px;display:flex;flex-direction:column;align-items:center;flex:1}
+.hero{width:100%;height:190px;border-radius:22px;background:url(assets/m1a.jpg) center/cover;position:relative;overflow:hidden;margin-bottom:-56px}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,18,0) 30%,#121212)}
+.icon{width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.6);position:relative;z-index:1;border:3px solid #FFC20E}
+h1{font-size:26px;margin-top:16px;letter-spacing:.3px}
+.tag{color:#b9b9b9;font-size:14.5px;margin-top:6px;text-align:center;line-height:1.5}
+.hi{color:#FFC20E;font-size:14px;margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;margin-top:26px;background:#FFC20E;color:#111;text-decoration:none;transition:transform .1s,filter .2s}
+.btn:active{transform:scale(.98)}.btn:hover{filter:brightness(.95)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid #3a3a3a;margin-top:12px;font-weight:600;font-size:15px}
+.feats{width:100%;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{background:#1d1d1d;border:1px solid #2a2a2a;border-radius:14px;padding:13px;font-size:13px;color:#d6d6d6;line-height:1.4}
+.f b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+.steps{width:100%;margin-top:22px;background:#1d1d1d;border:1px solid #2a2a2a;border-radius:14px;padding:16px;display:none}
+.steps h3{font-size:15px;margin-bottom:10px;color:#FFC20E}
+.steps ol{padding-left:20px;font-size:14px;line-height:1.9;color:#ddd}
+.note{font-size:12.5px;color:#8a8a8a;margin-top:18px;text-align:center;line-height:1.5}
+.done{display:none;margin-top:14px;color:#3ddc84;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"></div>
+  <img class="icon" src="assets/icon-512.png" alt="JCB Exchange">
+  <h1>JCB Exchange</h1>
+  <p class="tag">Buy &amp; sell used JCB and construction machines.<br>Verified listings · Direct seller contact · Finance help</p>
+  <p class="hi">पुरानी JCB व मशीनें खरीदें और बेचें</p>
+
+  <button class="btn" id="installBtn">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+    Install App
+  </button>
+  <div class="done" id="doneMsg">✓ App installed — open it from your home screen</div>
+
+  <div class="steps" id="iosSteps">
+    <h3>Install on iPhone</h3>
+    <ol>
+      <li>Open this page in <b>Safari</b></li>
+      <li>Tap the <b>Share</b> button (square with arrow)</li>
+      <li>Choose <b>Add to Home Screen</b></li>
+      <li>Tap <b>Add</b></li>
+    </ol>
+  </div>
+  <div class="steps" id="andSteps">
+    <h3>Install on Android</h3>
+    <ol>
+      <li>Open this page in <b>Chrome</b></li>
+      <li>Tap the <b>⋮</b> menu at the top right</li>
+      <li>Choose <b>Install app</b> or <b>Add to Home screen</b></li>
+    </ol>
+  </div>
+
+  <div class="feats">
+    <div class="f"><b>🔍 Easy search</b>Filter by machine, district and budget</div>
+    <div class="f"><b>💬 WhatsApp</b>Message sellers in one tap</div>
+    <div class="f"><b>📷 Sell fast</b>List your machine in 3 steps</div>
+    <div class="f"><b>💰 Finance</b>EMI calculator &amp; loan quotes</div>
+  </div>
+
+  <p class="note">Free · No app store needed · Works on Android &amp; iPhone</p>
+</div>
+<script>
+let deferred = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (standalone) location.replace('app.html');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const btn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+window.addEventListener('appinstalled', () => {
+  btn.style.display = 'none'; document.getElementById('doneMsg').style.display = 'block';
+});
+btn.onclick = async () => {
+  if (deferred) {
+    deferred.prompt();
+    const r = await deferred.userChoice;
+    if (r.outcome === 'accepted') { btn.style.display = 'none'; document.getElementById('doneMsg').style.display = 'block'; }
+    deferred = null;
+  } else {
+    document.getElementById(isIOS ? 'iosSteps' : 'andSteps').style.display = 'block';
+    document.getElementById(isIOS ? 'iosSteps' : 'andSteps').scrollIntoView({ behavior: 'smooth' });
+  }
+};
+</script>
+</body>
+</html>
